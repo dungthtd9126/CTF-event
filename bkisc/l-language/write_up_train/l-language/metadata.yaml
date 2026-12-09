@@ -1,0 +1,60 @@
+schema_version: "1.0"
+challenge_id: pwn_l-language-revenge
+name: L Language Revenge
+slug: l-language
+category: pwn
+event: BKISC CTF
+year: 2026
+date: 2026-12-02
+status: solved_local_shell_no_real_flag
+memory_mode: resume
+solution_reuse: true
+split: unassigned
+artifact:
+  binary: chall_release
+  build_id: 49cfb4e3fbda7aeca400af6c28015dc55573aa7e
+  sha256: d366ae00f682ae8339332f7277dbb6c7d540de5b4c4e61b20ac5f5cf2fa9ac33
+  supplied_loader_sha256: 1cd555ac46b7887edeaf3c42aac5408c8135e52f6b37870da2cf82d5fe14e829
+  supplied_libc_sha256: 3661e1cfc5ef3a65167e0e9462001dc6bffe16c1cb7bab6f5f395c44f443df52
+runtime:
+  - x86-64 Linux
+  - Ubuntu 24.04 container
+  - supplied ld-2.39.so and libc.so.6
+mitigations:
+  - PIE
+  - Full RELRO
+  - stack canary
+  - NX
+  - GNU SHSTK/IBT property note; active runtime enforcement not established
+constraints:
+  - input program terminates with __EOF__
+  - input limit is 8192 bytes
+  - host system libraries are incompatible; use Ubuntu 24.04
+vulnerabilities:
+  - indexed string assignment retains stale target/index state across side-effecting RHS evaluation
+primitives:
+  - string pointer and length corruption
+  - byte-wise arbitrary memory read/write
+  - PIE and libc leaks
+  - saved return-slot overwrite
+techniques:
+  - DT_DEBUG and link_map traversal
+  - GNU hash symbol resolution
+  - environ-based stack scan
+  - ROP to system
+concepts:
+  - lvalue evaluation order
+  - stale Value pointers
+  - dynamic linker structures
+failures:
+  - reading the DT_DEBUG tag instead of its value yields 0x15, not r_debug
+  - invoking with host libraries fails due GLIBC_ABI_DT_X86_64_PLT mismatch
+research_sources:
+  - title: L Language Revenge public write-up
+    url: https://github.com/nhh9905/CTF/blob/c50ef01c781374aad155aaeedb29019f0d8e2595/BKISC%20CTF%202026/pwn_l-language-revenge/WRITEUP.md
+    role: exact challenge source informed the vulnerability mechanism and approach; local offsets were re-derived for the supplied build
+training_export:
+  eligibility: needs_review
+  reviewed: false
+  flag: null
+

@@ -1,0 +1,87 @@
+schema_version: "1.0"
+challenge_id: "pwn_l-language-revenge-b74a42f9"
+challenge_name: "L Language Revenge"
+slug: "l-language-revenge"
+category: "pwn"
+event: "BKISC CTF"
+year: 2026
+date_solved: "2026-12-03"
+status: "solved_local_shell_no_real_flag"
+memory_mode: "normal"
+solution_reuse: true
+split: "unassigned"
+
+artifact:
+  architecture: "x86-64"
+  os: "Linux"
+  hashes:
+    - "sha256:2305406e6d6528075818071198b7df46037b47f63bd8d58e54d78b871fbbf250"
+  files:
+    - "chall_release"
+
+runtime:
+  libc: "host glibc 2.44"
+  loader: "/lib64/ld-linux-x86-64.so.2"
+  kernel: null
+  interpreter: "custom L language"
+  framework: null
+  versions:
+    - "Dockerfile specifies Ubuntu 24.04; exploit validation used the host loader/runtime"
+
+mitigations:
+  - "PIE"
+  - "Full RELRO"
+  - "stack canary"
+  - "NX"
+  - "GNU SHSTK/IBT property note; active SHSTK enforcement not established"
+constraints:
+  - "Program input ends with __EOF__"
+  - "Program input limit is 8192 bytes"
+vulnerabilities:
+  - "Indexed string assignment reevaluates a side-effecting index after the right-hand side and retains a stale Value target"
+initial_primitives:
+  - "Stale target string length corruption"
+derived_primitives:
+  - "Byte-wise arbitrary memory read and write"
+  - "PIE and libc symbol resolution"
+  - "Saved return-slot overwrite"
+techniques:
+  - "DT_DEBUG and link_map traversal"
+  - "GNU hash symbol resolution"
+  - "environ-based stack scan"
+  - "ROP to system"
+concepts:
+  - "Side effects during lvalue/index evaluation"
+  - "Stale Value reuse and std::string layout"
+  - "Dynamic linker structures"
+failures:
+  - "The predecessor PIE leak subtraction is 32 bytes short for this build."
+heuristics:
+  - "Check leaked pointer alignment against the actual ELF base before using derived addresses."
+
+targets: []
+goal: "Read the challenge flag through a shell obtained from the interpreter return path."
+exploit_chain:
+  - "Corrupt the stale string length with a negative index."
+  - "Use Value reuse for byte-wise arbitrary writes and redirect the string for reads."
+  - "Resolve system and environ from libc dynamic tables."
+  - "Find and replace the saved interpreter return address with a system('/bin/sh') chain."
+
+research_sources:
+  - title: "Related predecessor write-up in the local training mirror"
+    role: "Informed the initial primitive and exploit outline; current build offsets and leaks were verified independently against the supplied ELF."
+retrieval_cues:
+  - "interpreter indexed string assignment with side-effecting RHS"
+  - "stale std::string Value pointer reused as an integer Value"
+  - "DT_DEBUG link_map GNU hash environ ROP"
+negative_cues:
+  - "Do not carry leak subtraction or PIE-relative offsets across builds without rechecking."
+version_boundaries:
+  - "All leak and gadget offsets are specific to Build ID b74a42f9afdb303e860f7484331335f5eb979d01."
+near_duplicate_family: "l-language"
+
+training_export:
+  eligible: "needs_review"
+  omit_flag: true
+  omit_secrets: true
+  omit_private_chain_of_thought: true

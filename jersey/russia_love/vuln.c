@@ -13,7 +13,12 @@ int main() {
 	char buffer[1024];
 	int read = 0;
 	int i = 0;
-	while(fgets(buffer+i, sizeof(buffer), stdin) && buffer[(strlen(buffer)-2)] != '}') { i = strlen(buffer); }
+	
+	while (fgets(buffer+i, sizeof(buffer), stdin) && buffer[(strlen(buffer)-2)] != '}') 
+	{ 
+		i = strlen(buffer); 
+	}
+
 	FILE *f = fopen("/tmp/libnew.c", "w");
 	fprintf(f, "%s", buffer);
 	fclose(f);

